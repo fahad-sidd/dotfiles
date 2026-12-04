@@ -1,118 +1,84 @@
-# If you come from bash you might have to change your $PATH.
-export PATH=$HOME/bin:/usr/local/bin:$PATH
-export PATH="$PATH:$HOME/flutter/flutter/bin"
-# Golang Path
-export GOPATH=$HOME/go
-export PATH="$GOPATH/bin:$PATH"
-#Python Path to module
-# export PYTHONPATH="/Library/Frameworks/Python.framework/Versions/4.6/lib/python3.6/site-packages"
+# ~/.zshrc  (no oh-my-zsh)
 
-# Path to your oh-my-zsh installation.
-export ZSH="$HOME/.oh-my-zsh"
-# Set name of the theme to load --- if set to "random", it will
-# load a random theme each time oh-my-zsh is loaded, in which case,
-# to know which specific one was loaded, run: echo $RANDOM_THEME
-# See https://github.com/robbyrussell/oh-my-zsh/wiki/Themes
-ZSH_THEME=""
-#ZSH_THEME="refined"
-DEFAULT_USER="$(whoami)"
-# Set list of themes to pick from when loading at random
-# Setting this variable when ZSH_THEME=random will cause zsh to load
-# a theme from this variable instead of looking in ~/.oh-my-zsh/themes/
-# If set to an empty array, this variable will have no effect.
-# ZSH_THEME_RANDOM_CANDIDATES=( "robbyrussell" "agnoster" )
+# ---------- PATH ----------
+typeset -U path PATH fpath      # drop duplicate entries automatically
+export GOPATH="$HOME/go"
 
-# Uncomment the following line to use case-sensitive completion.
-# CASE_SENSITIVE="true"
-
-# Uncomment the following line to use hyphen-insensitive completion.
-# Case-sensitive completion must be off. _ and - will be interchangeable.
-# HYPHEN_INSENSITIVE="true"
-
-# Uncomment the following line to disable bi-weekly auto-update checks.
-# DISABLE_AUTO_UPDATE="true"
-
-# Uncomment the following line to change how often to auto-update (in days).
-# export UPDATE_ZSH_DAYS=13
-
-# Uncomment the following line to disable colors in ls.
-# DISABLE_LS_COLORS="true"
-
-# Uncomment the following line to disable auto-setting terminal title.
-# DISABLE_AUTO_TITLE="true"
-
-# Uncomment the following line to enable command auto-correction.
-# ENABLE_CORRECTION="true"
-
-# Uncomment the following line to display red dots whilst waiting for completion.
-# COMPLETION_WAITING_DOTS="true"
-
-# Uncomment the following line if you want to disable marking untracked files
-# under VCS as dirty. This makes repository status check for large repositories
-# much, much faster.
-# DISABLE_UNTRACKED_FILES_DIRTY="true"
-
-# Uncomment the following line if you want to change the command execution time
-# stamp shown in the history command output.
-# You can set one of the optional three formats:
-# "mm/dd/yyyy"|"dd.mm.yyyy"|"yyyy-mm-dd"
-# or set a custom format using the strftime function format specifications,
-# see 'man strftime' for details.
-# HIST_STAMPS="mm/dd/yyyy"
-
-# Would you like to use another custom folder than $ZSH/custom?
-# ZSH_CUSTOM=/path/to/new-custom-folder
-
-# Which plugins would you like to load?
-# Standard plugins can be found in ~/.oh-my-zsh/plugins/*
-# Custom plugins may be added to ~/.oh-my-zsh/custom/plugins/
-# Example format: plugins=(rails git textmate ruby lighthouse)
-# Add wisely, as too many plugins slow down shell startup.
-plugins=(
-	fzf
-	osx
-	colored-man-pages
+path=(
+  $HOME/.local/bin
+  $GOPATH/bin
+  $HOME/bin
+  /usr/local/bin
+  $path
+  /usr/local/mysql/bin
 )
+export PATH
 
-source $ZSH/oh-my-zsh.sh
+# ---------- Environment ----------
+export EDITOR=nvim
+export VISUAL=nvim
+export CLICOLOR=1               # colored ls on macOS (replaces alias ls='ls -G')
 
-# User configuration
-# export MANPATH="/usr/local/man:$MANPATH"
+# ---------- History (same file oh-my-zsh used, so nothing is lost) ----------
+HISTFILE=~/.zsh_history
+HISTSIZE=50000
+SAVEHIST=10000
+setopt extended_history         # save timestamps
+setopt hist_expire_dups_first
+setopt hist_ignore_dups
+setopt hist_ignore_space        # commands starting with a space aren't saved
+setopt hist_verify              # !! expands for editing instead of running
+setopt share_history            # share history across open tabs
 
-# You may need to manually set your language environment
-# export LANG=en_US.UTF-8
+# ---------- Shell behavior ----------
+setopt auto_cd                  # type a folder name to cd into it
+setopt auto_pushd pushd_ignore_dups pushdminus
+setopt interactive_comments
 
-# Preferred editor for local and remote sessions
- if [[ -n $SSH_CONNECTION ]]; then
-   export EDITOR='nvim'
- else
-   export EDITOR='nvim'
- fi
+# ---------- Completion ----------
+fpath=(${HOMEBREW_PREFIX:-/usr/local}/share/zsh/site-functions $fpath)
+autoload -Uz compinit && compinit
+zstyle ':completion:*' menu select                                   # arrow-key menu
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|=*' 'l:|=* r:|=*'  # case-insensitive, partial
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+zstyle ':completion:*' use-cache on
+zstyle ':completion:*' cache-path ~/.zsh/cache
 
-# Compilation flags
-# export ARCHFLAGS="-arch x86_64"
+# ---------- Key bindings ----------
+bindkey -e                                                   # emacs-style (Ctrl-A, Ctrl-E, etc.)
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+bindkey '^[[A' up-line-or-beginning-search                   # Up: history matching what you've typed
+bindkey '^[[B' down-line-or-beginning-search                 # Down
+bindkey '^[[3~' delete-char                                  # Fn-Delete
 
-# ssh
-export SSH_KEY_PATH="~/.ssh/rsa_id"
+# ---------- Colored man pages (replaces colored-man-pages plugin) ----------
+export LESS_TERMCAP_mb=$'\e[1;31m'
+export LESS_TERMCAP_md=$'\e[1;31m'
+export LESS_TERMCAP_me=$'\e[0m'
+export LESS_TERMCAP_so=$'\e[01;33m'
+export LESS_TERMCAP_se=$'\e[0m'
+export LESS_TERMCAP_us=$'\e[1;32m'
+export LESS_TERMCAP_ue=$'\e[0m'
+export GROFF_NO_SGR=1
 
-# Set personal aliases, overriding those provided by oh-my-zsh libs,
-# plugins, and themes. Aliases can be placed here, though oh-my-zsh
-# users are encouraged to define aliases within the ZSH_CUSTOM folder.
-# For a full list of active aliases, run `alias`.
-#
-# Example aliases
-# alias zshconfig="mate ~/.zshrc"
-# alias ohmyzsh="mate ~/.oh-my-zsh"
-source ~/.aliases.zsh
+# ---------- Personal files (only if present) ----------
+# All aliases live in ~/.aliases.zsh; none are defined in this file.
+[[ -r ~/.aliases.zsh ]]                  && source ~/.aliases.zsh
+[[ -r ~/.not-public.zsh ]]               && source ~/.not-public.zsh
+[[ -r ~/.iterm2_shell_integration.zsh ]] && source ~/.iterm2_shell_integration.zsh
 
-export PATH=$PATH:/usr/local/mysql/bin
-source ~/.iterm2_shell_integration.zsh
-source /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+# ---------- fzf (installed via git clone to ~/.fzf) ----------
+[[ -f ~/.fzf.zsh ]] && source ~/.fzf.zsh
 
-if brew command command-not-found-init > /dev/null 2>&1; then eval "$(brew command-not-found-init)"; fi
+# ---------- Homebrew command-not-found ----------
+HB_CNF_HANDLER="${HOMEBREW_REPOSITORY:-/usr/local/Homebrew}/Library/Homebrew/command-not-found/handler.sh"
+[[ -f $HB_CNF_HANDLER ]] && source "$HB_CNF_HANDLER"
 
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
-
+# ---------- Prompt ----------
 eval "$(starship init zsh)"
 
-typeset -U PATH
+# ---------- Must stay last ----------
+ZSH_HL="${HOMEBREW_PREFIX:-/usr/local}/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+[[ -r $ZSH_HL ]] && source "$ZSH_HL"
